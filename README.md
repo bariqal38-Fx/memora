@@ -4,7 +4,8 @@ Ubah materi pelajaran (teks atau PDF) menjadi **kartu latihan** dan **kuis pilih
 
 Dibangun dengan **HTML + CSS + JavaScript** di sisi tampilan, **Node.js + Express** di sisi server, dan **PostgreSQL (Neon)** untuk database.
 
-**🌐 Live demo:** https://memora-xi-blue.vercel.app
+**🌐 Live demo:** https://memora-xi-blue.vercel.app  
+**📦 Source:** https://github.com/bariqal38-Fx/memora
 
 ---
 
