@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memora — Belajar lebih cerdas</title>
+  <meta name="description" content="Ubah materi pelajaran jadi kartu latihan dan kuis otomatis. Review terjadwal, kuis, dan statistik belajar.">
+  <meta name="theme-color" content="#f4f7fc">
+  <meta name="color-scheme" content="light">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/fonts/oswald-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/oswald-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#" data-go="home" aria-label="Memora — beranda">
+        <span class="logo">M</span>
+        <span class="brand-text">
+          <strong>Memora</strong>
+          <small>Belajar lebih cerdas</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Navigasi utama">
+        <button class="nav-btn active" data-view="home">Beranda</button>
+        <button class="nav-btn" data-view="add">+ Tambah Materi</button>
+        <button class="nav-btn" data-view="stats">Statistik</button>
+      </nav>
+      <span class="status-chip"><i></i> Neon PostgreSQL</span>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- ================= BERANDA ================= -->
+    <section id="view-home" class="view">
+      <div class="wrap">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="dot"></span> Spaced repetition · Kuis otomatis</p>
+            <h1 class="hero-title">
+              <span>Belajar</span>
+              <span class="accent">lebih cerdas.</span>
+            </h1>
+            <p class="hero-sub">
+              Tempel materi atau upload PDF. Memora menyusun kartu latihan dan kuis
+              otomatis, lalu menjadwalkan ulangan tepat saat kamu mulai lupa.
+            </p>
+            <div class="hero-actions">
+              <button class="btn primary lg" data-go="add">+ Materi baru</button>
+              <button class="btn ghost lg" data-go="stats">Lihat progres</button>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div class="ring-stage">
+              <span class="ring ring-1"></span>
+              <span class="ring ring-2"></span>
+              <span class="ring ring-3"></span>
+              <span class="ring-core">M</span>
+            </div>
+            <span class="hero-tag tag-1">SM-2</span>
+            <span class="hero-tag tag-2">PDF → Kartu</span>
+            <span class="hero-tag tag-3">Neon DB</span>
+          </div>
+        </div>
+
+        <div class="marquee" aria-hidden="true">
+          <div class="marquee-track">
+            <div class="marquee-set">
+              <span>PDF &amp; TXT</span><b>✦</b>
+              <span>Flashcard otomatis</span><b>✦</b>
+              <span>Jadwal SM-2</span><b>✦</b>
+              <span>Kuis pilihan ganda</span><b>✦</b>
+              <span>Statistik belajar</span><b>✦</b>
+              <span>Neon PostgreSQL</span><b>✦</b>
+            </div>
+            <div class="marquee-set" aria-hidden="true">
+              <span>PDF &amp; TXT</span><b>✦</b>
+              <span>Flashcard otomatis</span><b>✦</b>
+              <span>Jadwal SM-2</span><b>✦</b>
+              <span>Kuis pilihan ganda</span><b>✦</b>
+              <span>Statistik belajar</span><b>✦</b>
+              <span>Neon PostgreSQL</span><b>✦</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-card">
+            <span id="stat-due">0</span>
+            <small>Jatuh tempo hari ini</small>
+          </div>
+          <div class="stat-card">
+            <span id="stat-cards">0</span>
+            <small>Total kartu</small>
+          </div>
+          <div class="stat-card">
+            <span id="stat-decks">0</span>
+            <small>Materi</small>
+          </div>
+          <div class="stat-card">
+            <span id="stat-streak">0 hari</span>
+            <small>Streak belajar</small>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2 class="section-title">Materi kamu</h2>
+          <span class="section-note">Review · Kuis · Statistik</span>
+        </div>
+
+        <div id="deck-list" class="deck-list"></div>
+
+        <div id="home-empty" class="empty hidden">
+          <div class="empty-emoji">📚</div>
+          <h3>Belum ada materi</h3>
+          <p class="muted">Tempel teks materi atau upload PDF, lalu biarkan Memora membuatkan kartu latihannya.</p>
+          <button class="btn primary" data-go="add">Buat materi pertama</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAMBAH MATERI ================= -->
+    <section id="view-add" class="view hidden">
+      <div class="wrap narrow">
+        <h1>Tambah materi</h1>
+        <p class="muted">Tempel ringkasan materi, atau upload file PDF / catatan (.txt).</p>
+
+        <div class="panel">
+          <label class="field">
+            <span>Judul materi</span>
+            <input id="add-title" type="text" placeholder="Contoh: Fotosintesis — Biologi" maxlength="80">
+          </label>
+
+          <div class="field">
+            <span>Sumber materi</span>
+            <div class="file-row">
+              <label class="file-btn">
+                📄 Pilih file PDF / TXT
+                <input id="file-input" type="file" accept=".pdf,.txt,text/plain,application/pdf" hidden>
+              </label>
+              <button class="btn ghost" id="btn-sample" type="button">Muat contoh materi</button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Atau tempel teks materi di sini</span>
+            <textarea id="add-text" rows="9" placeholder="Tempel materi pelajaran di sini..."></textarea>
+            <small class="hint">Tips: makin lengkap teksnya, makin bagus kartu yang dibuat.</small>
+          </label>
+
+          <button class="btn primary lg full" id="btn-generate" type="button">✨ Buat kartu otomatis</button>
+        </div>
+
+        <div id="preview-wrap" class="panel hidden">
+          <div class="panel-head">
+            <h2>Pratinjau <span class="pill" id="preview-count">0</span> kartu</h2>
+            <div class="row">
+              <button class="btn ghost" id="btn-discard" type="button">Batal</button>
+              <button class="btn primary" id="btn-save-cards" type="button">Simpan kartu</button>
+            </div>
+          </div>
+          <div id="preview-list" class="preview-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= REVIEW ================= -->
+    <section id="view-review" class="view hidden">
+      <div class="wrap narrow">
+        <div class="session-head">
+          <button class="btn icon" data-go="home" title="Kembali">←</button>
+          <div class="session-info">
+            <strong id="review-deck">Materi</strong>
+            <div class="progress"><div id="review-progress-bar"></div></div>
+          </div>
+          <span class="counter" id="review-counter">0 / 0</span>
+        </div>
+
+        <div id="review-stage" class="stage">
+          <div class="card-box">
+            <span class="badge" id="review-type">Isi titik</span>
+            <p class="card-front" id="review-front"></p>
+            <div class="card-answer hidden" id="review-answer"></div>
+          </div>
+
+          <button class="btn primary lg full" id="review-show" type="button">Lihat jawaban</button>
+
+          <div class="rating hidden" id="review-rating">
+            <button class="rate again" data-q="2" type="button">Lagi<small>besok</small></button>
+            <button class="rate hard" data-q="3" type="button">Susah<small>dipersingkat</small></button>
+            <button class="rate good" data-q="4" type="button">Oke<small>normal</small></button>
+            <button class="rate easy" data-q="5" type="button">Gampang<small>lebih lama</small></button>
+          </div>
+
+          <p class="key-hint muted">Spasi untuk lihat jawaban · tombol 1–4 untuk menilai</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= KUIS ================= -->
+    <section id="view-quiz" class="view hidden">
+      <div class="wrap narrow">
+        <div class="session-head">
+          <button class="btn icon" data-go="home" title="Kembali">←</button>
+          <div class="session-info">
+            <strong id="quiz-deck">Materi</strong>
+            <div class="progress"><div id="quiz-progress-bar"></div></div>
+          </div>
+          <div class="session-right">
+            <span class="counter" id="quiz-counter">0 / 0</span>
+            <span class="score">Skor <b id="quiz-score">0</b></span>
+          </div>
+        </div>
+
+        <div id="quiz-stage" class="stage">
+          <div class="card-box">
+            <span class="badge cloze">Pilihan ganda</span>
+            <p class="card-front" id="quiz-front"></p>
+          </div>
+
+          <div id="quiz-options" class="options"></div>
+          <div id="quiz-feedback" class="feedback hidden"></div>
+          <button class="btn primary lg full hidden" id="quiz-next" type="button">Lanjut →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STATISTIK ================= -->
+    <section id="view-stats" class="view hidden">
+      <div class="wrap">
+        <h1>Statistik belajar</h1>
+        <p class="muted">Lihat seberapa rajin kamu dan seberapa paham materinya.</p>
+
+        <div class="stat-row">
+          <div class="stat-card"><span id="s-streak">0 hari</span><small>Streak</small></div>
+          <div class="stat-card"><span id="s-reviews">0</span><small>Total ulangan</small></div>
+          <div class="stat-card"><span id="s-acc">0%</span><small>Akurasi 7 hari</small></div>
+          <div class="stat-card"><span id="s-due">0</span><small>Jatuh tempo</small></div>
+        </div>
+
+        <div class="panel">
+          <h2>Aktivitas 7 hari terakhir</h2>
+          <div id="chart" class="chart"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Per materi</h2>
+          <div id="per-deck" class="per-deck"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap site-foot-inner">
+      <span class="foot-brand"><span class="logo">M</span> Memora</span>
+      <span>HTML · CSS · JavaScript · Express · Neon PostgreSQL</span>
+      <span>Animasi oleh <a href="https://animejs.com" target="_blank" rel="noopener">anime.js</a></span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="vendor/pdf.min.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/srs.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pwa.js"></script>
+  <script src="vendor/anime.iife.min.js"></script>
+  <script src="js/anim.js"></script>
+</body>
+</html>
